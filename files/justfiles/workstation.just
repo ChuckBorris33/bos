@@ -23,6 +23,8 @@ setup-all:
     @ujust set-default-shell
     @ujust setup-tailscale
     @ujust copy-cosmic-config
+    @ujust setup-opencode
+    @ujust setup-opencode-proxy
 
 [group('Setup')]
 setup-interactive:
@@ -37,7 +39,9 @@ setup-interactive:
         "configure-git-identity" \
         "set-default-shell" \
         "setup-tailscale" \
-        "copy-cosmic-config")
+        "copy-cosmic-config" \
+        "setup-opencode" \
+        "setup-opencode-proxy")
 
     for choice in $choices; do
         ujust $choice

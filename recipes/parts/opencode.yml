@@ -1,0 +1,19 @@
+modules:
+  - type: dnf
+    install:
+      packages:
+        # Node.js runtime needed to run the Opencode CLI (`opencode serve`)
+        - nodejs
+        - npm
+        # Caddy reverse proxy + dnsmasq local DNS for URL access
+        - caddy
+        - dnsmasq
+  - type: systemd
+    system:
+      enabled:
+        - opencode.service
+        - caddy.service
+        - dnsmasq.service
+  - type: script
+    snippets:
+      - npm install -g opencode

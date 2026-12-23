@@ -20,6 +20,7 @@ modules:
   - from-file: "parts/common_packages.yml"
   - from-file: "parts/media_packages.yml"
   - from-file: "parts/workstation.yml"
+  - from-file: "parts/opencode.yml"
   - type: script
     scripts:
       - removeunusedrepos.sh

@@ -19,6 +19,7 @@ modules:
       - setup.just
       - system.just
       - workstation.just
+      - opencode.just
   - type: brewfiles
     source: local
     include:

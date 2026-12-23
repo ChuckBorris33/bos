@@ -1,0 +1,35 @@
+# /usr/lib/systemd/system/opencode.service
+#
+# This unit runs the Opencode CLI in server mode, hosting the Opencode web
+# interface at http://127.0.0.1:3333.
+#
+# The Opencode CLI is installed globally (npm install -g opencode) during image
+# build. At least one provider API key must be configured in
+# /etc/default/opencode for the web interface to work, e.g.:
+#
+#   ANTHROPIC_API_KEY=sk-ant-...
+#   OPENAI_API_KEY=sk-...
+#   GOOGLE_API_KEY=...
+#
+# After editing /etc/default/opencode:
+#   systemctl daemon-reload
+#   systemctl restart opencode.service
+#
+# The service binds to localhost only. Do not expose it directly on the network;
+# reach it through an SSH tunnel or a reverse proxy (e.g. Caddy/Tailscale).
+
+[Unit]
+Description=Opencode Web Interface
+Documentation=https://opencode.ai
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+EnvironmentFile=-/etc/default/opencode
+ExecStart=/usr/bin/opencode serve --host 127.0.0.1 --port 3333
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,20 @@
+# /etc/caddy/Caddyfile
+#
+# Caddy reverse proxy for the Opencode web interface.
+#
+# Opencode is hosted at http://opencode.local (and https via automatic HTTPS
+# if a public name is configured). Caddy forwards to the local
+# opencode.service listening on 127.0.0.1:3333.
+#
+# To use a different domain, replace `opencode.local` and reload:
+#   systemctl reload caddy.service
+
+# Local access
+opencode.local {
+    reverse_proxy localhost:3333
+}
+
+# Health check
+opencode.local/healthz {
+    reverse_proxy localhost:3333
+}

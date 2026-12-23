@@ -1,0 +1,61 @@
+#!/usr/bin/env bash
+# /usr/local/bin/setup-opencode
+#
+# Sets up the Opencode web interface service, including interactive
+# configuration of OPENCODE_API_KEY and OPENROUTER_API_KEY.
+#
+# Usage: sudo setup-opencode
+
+set -euo pipefail
+
+echo "Setting up Opencode web interface service..."
+if ! command -v node &>/dev/null; then
+    echo "Error: nodejs is not installed." >&2
+    exit 1
+fi
+if ! command -v opencode &>/dev/null; then
+    echo "Installing Opencode CLI globally..."
+    npm install -g opencode
+else
+    echo "Opencode CLI already installed: $(command -v opencode)"
+fi
+
+# Configure provider API keys interactively
+ENV_FILE="/etc/default/opencode"
+echo ""
+echo "Configuring API keys for Opencode..."
+OPENCODE_KEY=$(gum input --password --placeholder="OPENCODE_API_KEY (leave empty to skip)..." --prompt "OPENCODE API key: " || true)
+OPENROUTER_KEY=$(gum input --password --placeholder="OPENROUTER_API_KEY (leave empty to skip)..." --prompt "OpenRouter API key: " || true)
+
+# Write the env file with any keys provided
+tee "${ENV_FILE}" > /dev/null <<EOF
+# /etc/default/opencode
+# Environment variables for the opencode systemd service.
+#
+# Set at least one provider API key so the Opencode web interface can work.
+# Uncomment and fill in the key(s) for the provider(s) you use:
+#
+#   ANTHROPIC_API_KEY=sk-ant-...
+#   OPENAI_API_KEY=sk-...
+#   GOOGLE_API_KEY=...
+#
+# After editing, apply with:
+#   systemctl daemon-reload
+#   systemctl restart opencode.service
+EOF
+if [ -n "${OPENCODE_KEY}" ]; then
+    echo "OPENCODE_API_KEY=${OPENCODE_KEY}" | tee -a "${ENV_FILE}" > /dev/null
+fi
+if [ -n "${OPENROUTER_KEY}" ]; then
+    echo "OPENROUTER_API_KEY=${OPENROUTER_KEY}" | tee -a "${ENV_FILE}" > /dev/null
+fi
+chmod 600 "${ENV_FILE}"
+
+systemctl daemon-reload
+systemctl enable --now opencode.service || true
+echo ""
+echo "Opencode service:  systemctl status opencode.service"
+echo "Web UI (local):    http://127.0.0.1:3333"
+echo "Web UI (URL):      http://opencode.local   (via Caddy + dnsmasq)"
+echo "API keys:          /etc/default/opencode"
+echo "After editing keys: systemctl restart opencode.service"
